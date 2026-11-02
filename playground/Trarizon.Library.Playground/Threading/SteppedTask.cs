@@ -1,10 +1,14 @@
 using System.Runtime.CompilerServices;
+using Trarizon.Library.Playground.Threading.Tasks;
 
 namespace Trarizon.Library.Playground.Threading;
 
 [AsyncMethodBuilder(typeof(AsyncSteppedTaskMethodBuilder))]
-class SteppedTask
+public class SteppedTask
 {
+    internal TaskCompletionSource _tcs = new TaskCompletionSource();
+
+
     private static async SteppedTask RunAsync()
     {
         await Step(1);
@@ -35,7 +39,11 @@ class SteppedTask
             }
         }
     }
+
+    public static SteppedTask FromException(Exception exception) { return default; }
+    public static SteppedTask CompletedTask { get; }
 }
+
 
 interface ISteppedTaskStep<TAwaiter>
 {
@@ -47,28 +55,3 @@ interface ISteppedTaskStepAwaiter<TSelf> : INotifyCompletion
     ISteppedTaskStep<TSelf> Task { get; }
 }
 
-struct AsyncSteppedTaskMethodBuilder
-{
-    public static AsyncSteppedTaskMethodBuilder Create() => default;
-    public SteppedTask Task => default;
-    public void SetException(Exception exception) { }
-    public void SetResult() { }
-    public void AwaitOnCompleted<TAwaiter, TStateMachine>(ref TAwaiter awaiter, ref TStateMachine stateMachine)
-        where TAwaiter : INotifyCompletion
-        where TStateMachine : IAsyncStateMachine
-    {
-        if (typeof(TAwaiter) == typeof(SteppedTask.StepTask.Awaiter))
-        {
-
-        }
-    }
-    public void AwaitUnsafeOnCompleted<TAwaiter, TStateMachine>(ref TAwaiter awaiter, ref TStateMachine stateMachine)
-        where TAwaiter : ICriticalNotifyCompletion
-        where TStateMachine : IAsyncStateMachine
-    { }
-    public void Start<TStateMachine>(ref TStateMachine stateMachine)
-        where TStateMachine : IAsyncStateMachine
-    { }
-    public void SetStateMachine(IAsyncStateMachine stateMachine)
-    { }
-}

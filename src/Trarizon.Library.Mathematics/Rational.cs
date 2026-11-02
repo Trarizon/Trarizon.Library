@@ -76,7 +76,7 @@ public readonly struct Rational(Int numerator, Int denominator) : IEquatable<Rat
             case (0, _): return (0, 1);
             default:
             {
-                var gcd = TraMath.GreatestCommonDivisor(numerator, denominator);
+                var gcd = TraMath.Gcd(numerator, denominator);
                 return (numerator / gcd, denominator / gcd);
             }
         }
@@ -92,7 +92,7 @@ public readonly struct Rational(Int numerator, Int denominator) : IEquatable<Rat
             case (0, _): return (0, 1);
             default:
             {
-                var gcd = TraMath.GreatestCommonDivisor(numerator, denominator);
+                var gcd = TraMath.Gcd(numerator, denominator);
                 return (numerator / gcd, denominator / gcd);
             }
         }
@@ -113,7 +113,7 @@ public readonly struct Rational(Int numerator, Int denominator) : IEquatable<Rat
     {
         if (IsFinite(left) && IsFinite(right))
         {
-            var lcm = TraMath.LeastCommonMultiple(left._denominator, right._denominator);
+            var lcm = TraMath.Lcm(left._denominator, right._denominator);
             left = new Rational(left._numerator * lcm / left._denominator, lcm);
             right = new Rational(right._numerator * lcm / right._denominator, lcm);
         }
@@ -123,7 +123,7 @@ public readonly struct Rational(Int numerator, Int denominator) : IEquatable<Rat
     {
         if (IsFinite(left) && IsFinite(right))
         {
-            var lcm = TraMath.LeastCommonMultiple(left._denominator, right._denominator);
+            var lcm = TraMath.Lcm(left._denominator, right._denominator);
             var l = new Rational(left._numerator * lcm / left._denominator, lcm);
             var r = new Rational(right._numerator * lcm / right._denominator, lcm);
             return (l, r);
@@ -799,7 +799,7 @@ public readonly struct Rational(Int numerator, Int denominator) : IEquatable<Rat
     #region INumber
 
     public static Rational Abs(Rational value) => new Rational(Math.Abs(value._numerator), Math.Abs(value._denominator));
-    public static bool IsCanonical(Rational value) => TraMath.GreatestCommonDivisor(value._numerator, value._denominator) is 1 or -1;
+    public static bool IsCanonical(Rational value) => TraMath.Gcd(value._numerator, value._denominator) is 1 or -1;
     public static bool IsComplexNumber(Rational value) => false;
     public static bool IsEvenInteger(Rational value)
     {
@@ -995,7 +995,7 @@ public readonly struct Rational(Int numerator, Int denominator) : IEquatable<Rat
             denominator = 1;
         }
 
-        var gcd = TraMath.GreatestCommonDivisor(number, denominator);
+        var gcd = TraMath.Gcd(number, denominator);
         number = number / gcd * leadingSign;
         denominator /= gcd;
         if (!(number is >= int.MinValue and <= int.MaxValue && denominator is >= int.MinValue and < int.MaxValue))

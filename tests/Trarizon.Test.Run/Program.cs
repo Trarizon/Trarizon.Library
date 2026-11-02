@@ -28,6 +28,15 @@ Span<char> chars;
 
 int.Gcd(12, 16);
 
+union A(int, string)
+{
+    public int V => this switch
+    {
+        int i => i,
+        string s => s.Length,
+    };
+}
+
 
 partial interface IA<T, in T2> where T : class
 {
