@@ -6,18 +6,20 @@ partial class TraEnumerable
 
     public static T Min<T>(this IEnumerable<T> source, IComparer<T> comparer)
     {
-        var val = TryMin(source, new CmpOrder<T>(comparer), out var success);
+        var runner = new MinRunner<T, T, SelfTf<T>, CmpOrder<T>>(default, new(comparer));
+        var success = TryMinMaxImpl(source, ref runner);
         if (!success)
             Throws.CollectionIsEmpty();
-        return val;
+        return runner.Value;
     }
 
     public static T Max<T>(this IEnumerable<T> source, IComparer<T> comparer)
     {
-        var val = TryMin(source, new RCmpOrder<T>(comparer), out var success);
+        var runner = new MinRunner<T, T, SelfTf<T>, RCmpOrder<T>>(default, new(comparer));
+        var success = TryMinMaxImpl(source, ref runner);
         if (!success)
             Throws.CollectionIsEmpty();
-        return val;
+        return runner.Value;
     }
 
 #endif
