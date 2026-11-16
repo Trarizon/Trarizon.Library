@@ -1,25 +1,56 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using Trarizon.Library.Collections;
+using Trarizon.Library.Linq;
 using Trarizon.Library.Roslyn;
 
-namespace Trarizon.Library.CodeAnalysis.SourceGeneration;
+namespace Trarizon.Library.CodeAnalysis.Generators.Analyzers;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 internal sealed partial class FriendAccessAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [
-        Descriptors.FriendMemberCannotBeAccessed,
-        Descriptors.FriendMemberMayBeAccessedByOtherAssembly,
-        Descriptors.FriendTypeShouldNotOnExplicitInterfaceMember,
-        Descriptors.FriendTypeRecommendBeUnbounded,
-        ];
+        FriendMemberCannotBeAccessed,
+        FriendMemberMayBeAccessedByOtherAssembly,
+        FriendTypeShouldNotOnExplicitInterfaceMember,
+        FriendTypeRecommendBeUnbounded,
+    ];
+
+    public static readonly DiagnosticDescriptor FriendMemberCannotBeAccessed = new(
+        DiagnosticIds.AccessControl + "01",
+        "Friend member cannot be accessible",
+        "Only friend type can access this member",
+        Categories.AccessControl,
+        DiagnosticSeverity.Error,
+        true);
+
+    public static readonly DiagnosticDescriptor FriendMemberMayBeAccessedByOtherAssembly = new(
+        DiagnosticIds.AccessControl + "02",
+        "Friend member is public accessible",
+        "Friend member may be accessed by other assembly",
+        Categories.AccessControl,
+        DiagnosticSeverity.Error,
+        true);
+
+    public static readonly DiagnosticDescriptor FriendTypeShouldNotOnExplicitInterfaceMember = new(
+        DiagnosticIds.AccessControl + "03",
+        "Friend type should not be on explicit interface member",
+        "[FriendAccess] marked on explicit interface member will be ignored",
+        Categories.AccessControl,
+        DiagnosticSeverity.Warning,
+        true);
+
+    public static readonly DiagnosticDescriptor FriendTypeRecommendBeUnbounded = new(
+        DiagnosticIds.AccessControl + "04",
+        "Type argument will be ignored",
+        "Friend type's type argument will be ignored, we recommend you use unbounded generic type instead",
+        Categories.AccessControl,
+        DiagnosticSeverity.Info,
+        true);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -28,8 +59,7 @@ internal sealed partial class FriendAccessAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(context =>
         {
-            var compilation = context.Compilation;
-            if (!compilation.TryGetFriendAccessAttribute(out var friendAccessAttributeSymbol))
+            if (!context.Compilation.TryGetTypeByMetadataName("Trarizon.Library.CodeAnalysis.Diagnostics.FriendAccessAttribute", out var friendAccessAttributeSymbol))
                 return;
 
             // Check defination
@@ -45,19 +75,19 @@ internal sealed partial class FriendAccessAnalyzer : DiagnosticAnalyzer
                 // Generic type should be unbounded
                 if (!IsGenericTypeUnbounded())
                 {
-                    context.ReportDiagnostic(Descriptors.FriendTypeRecommendBeUnbounded,
+                    context.ReportDiagnostic(FriendTypeRecommendBeUnbounded,
                         symbol.Locations[0]);
                 }
                 // No use on explicit interface
                 if (IsExplicitInterfaceImplementation())
                 {
-                    context.ReportDiagnostic(Descriptors.FriendTypeShouldNotOnExplicitInterfaceMember,
+                    context.ReportDiagnostic(FriendTypeShouldNotOnExplicitInterfaceMember,
                         symbol.Locations[0]);
                     return;
                 }
                 if (IsPublicAccess())
                 {
-                    context.ReportDiagnostic(Descriptors.FriendMemberMayBeAccessedByOtherAssembly,
+                    context.ReportDiagnostic(FriendMemberMayBeAccessedByOtherAssembly,
                         symbol.Locations[0]);
                 }
                 return;
@@ -114,7 +144,7 @@ internal sealed partial class FriendAccessAnalyzer : DiagnosticAnalyzer
 
                 bool isFriend = operation.Syntax.Ancestors()
                     .OfType<TypeDeclarationSyntax>()
-                    .Select(syntax => operation.SemanticModel.GetDeclaredSymbol(syntax))
+                    .Select(syntax => operation.SemanticModel?.GetDeclaredSymbol(syntax))
                     .OfNotNull()
                     .CartesianProduct(friendTypes.Prepend(memberSymbol.ContainingType))
                     .Any(tpl => SymbolEqualityComparer.Default.Equals(tpl.Item1.OriginalDefinition, tpl.Item2.OriginalDefinition));
@@ -123,7 +153,7 @@ internal sealed partial class FriendAccessAnalyzer : DiagnosticAnalyzer
                     return;
 
                 context.ReportDiagnostic(
-                    Descriptors.FriendMemberCannotBeAccessed,
+                    FriendMemberCannotBeAccessed,
                     operation.Syntax.GetLocation());
 
                 return;
@@ -184,6 +214,7 @@ internal sealed partial class FriendAccessAnalyzer : DiagnosticAnalyzer
             OperationKind.MethodReference,
             OperationKind.EventReference,
             OperationKind.Invocation);
+
         });
     }
 }

@@ -10,8 +10,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <None Include="..\Trarizon.Library.CodeAnalysis.SourceGeneration\bin\$(Configuration)\netstandard2.0\Trarizon.Library.CodeAnalysis.SourceGeneration.dll"  PackagePath="analyzers\dotnet\cs" Pack="true" Visible="false" />
-      <None Include="..\Trarizon.Library.Roslyn\bin\$(Configuration)\netstandard2.0\Trarizon.Library.Roslyn.dll"  PackagePath="analyzers\dotnet\cs" Pack="true" Visible="false" />
+      <None Include="..\Trarizon.Library.CodeAnalysis.Generators\bin\$(Configuration)\netstandard2.0\Trarizon.Library.CodeAnalysis.Generators.dll"  PackagePath="analyzers\dotnet\cs" Pack="true" Visible="false" />
+      <!-- <None Include="..\Trarizon.Library.Roslyn\bin\$(Configuration)\netstandard2.0\Trarizon.Library.Roslyn.dll"  PackagePath="analyzers\dotnet\cs" Pack="true" Visible="false" /> -->
     </ItemGroup>
 
 </Project>

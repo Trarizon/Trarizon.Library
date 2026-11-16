@@ -1,10 +1,9 @@
-﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using System.Collections.Immutable;
-using Trarizon.Library.CodeAnalysis.SourceGeneration.Internal;
 using Trarizon.Library.Roslyn;
 
-namespace Trarizon.Library.CodeAnalysis.SourceGeneration;
+namespace Trarizon.Library.CodeAnalysis.Generators.Analyzers;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 internal sealed partial class ExternalSealedAnalyzer : DiagnosticAnalyzer
@@ -12,7 +11,7 @@ internal sealed partial class ExternalSealedAnalyzer : DiagnosticAnalyzer
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Diag];
 
     private static readonly DiagnosticDescriptor Diag = new(
-        DiagnosticIds.ExternalSealed + "00",
+        DiagnosticIds.AccessControl + "00",
         "Type is external sealed",
         "Cannot inherit from external sealed type",
         Categories.AccessControl,
@@ -25,8 +24,7 @@ internal sealed partial class ExternalSealedAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(context =>
         {
-            var compilation = context.Compilation;
-            if (!compilation.TryGetExternalSealedAttribute(out var externalSealedAttributeSymbol))
+            if (!context.Compilation.TryGetTypeByMetadataName("Trarizon.Library.CodeAnalysis.Diagnostics.ExternalSealedAttribute", out var externalSealedAttributeSymbol))
                 return;
 
             context.RegisterSymbolAction(context =>
@@ -37,7 +35,6 @@ internal sealed partial class ExternalSealedAnalyzer : DiagnosticAnalyzer
                 {
                     context.ReportDiagnostic(Diag, symbol.Locations[0]);
                 }
-
             }, SymbolKind.NamedType);
         });
     }

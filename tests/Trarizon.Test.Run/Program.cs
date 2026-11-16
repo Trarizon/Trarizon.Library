@@ -48,9 +48,7 @@ partial interface IA<T, in T2>
 }
 
 
-partial record A<T, T2> { }
 
-partial record class A { }
 
 namespace LightVNTool
 {

@@ -1,24 +1,64 @@
-﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using System.Collections.Immutable;
-using Trarizon.Library.Functional;
 using Trarizon.Library.Roslyn;
-using static Trarizon.Library.CodeAnalysis.SourceGeneration.SingletonGenerator;
 
-namespace Trarizon.Library.CodeAnalysis.SourceGeneration;
+namespace Trarizon.Library.CodeAnalysis.Generators;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 internal sealed class SingletonAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [
-        Descriptors.OnlyClassCanBeSingleton,
-        Descriptors.SingletonShouldBeSealed,
-        Descriptors.InvalidIdentifier,
-        Descriptors.SingletonShouldHaveCorrectCtor,
-        Descriptors.InstancePropertyNameAndSingletonProviderNameShouldBeDifferent,
-        Descriptors.CallSingletonConstrucotrMauallyIsNotAllowed,
-        ];
+        OnlyClassCanBeSingleton,
+        SingletonShouldBeSealed,
+        InvalidIdentifier,
+        SingletonShouldHaveCorrectCtor,
+        InstancePropertyNameAndSingletonProviderNameShouldBeDifferent,
+        CallSingletonConstructorManuallyIsNotAllowed,
+    ];
+
+    public static readonly DiagnosticDescriptor InvalidIdentifier = new(
+        DiagnosticIds.Singleton + "00",
+        "Invalid identifier",
+        "Invalid singleton member identifier: {0}",
+        Categories.Default,
+        DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor OnlyClassCanBeSingleton = new(
+        DiagnosticIds.Singleton + "01",
+        "Only class can be a singleton",
+        "Only class can be a singleton",
+        Categories.Default,
+        DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor SingletonShouldBeSealed = new(
+        DiagnosticIds.Singleton + "02",
+        "Singleton should be sealed",
+        "Singleton should be sealed, and cannot be abstract or static",
+        Categories.Default,
+        DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor SingletonShouldHaveCorrectCtor = new(
+        DiagnosticIds.Singleton + "03",
+        "Singleton should have correct constructor",
+        "Can only declare private constructor with no parameter in singleton type, or do not declare instance constructor",
+        Categories.Default,
+        DiagnosticSeverity.Error, true);
+
+    internal static readonly DiagnosticDescriptor InstancePropertyNameAndSingletonProviderNameShouldBeDifferent = new(
+        DiagnosticIds.Singleton + "04",
+        "Singleton member name repeat",
+        "Singleton provider cannot have same name with instance property",
+        Categories.Default,
+        DiagnosticSeverity.Error, true);
+
+    public static readonly DiagnosticDescriptor CallSingletonConstructorManuallyIsNotAllowed = new(
+        DiagnosticIds.Singleton + "05",
+        "Do not call singleton constructor",
+        "Do not call singleton constructor manually, use instance property instead",
+        Categories.Default,
+        DiagnosticSeverity.Error, true);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -28,10 +68,8 @@ internal sealed class SingletonAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(context =>
         {
             var compilation = context.Compilation;
-            if (!compilation.TryGetSingletonAttribute(out var singletonAttributeSymbol))
-            {
+            if (!compilation.TryGetTypeByMetadataName(SingletonGenerator.SingletonAttributeMetadataName, out var singletonAttributeSymbol))
                 return;
-            }
 
             context.RegisterSymbolAction(context =>
             {
@@ -43,7 +81,7 @@ internal sealed class SingletonAnalyzer : DiagnosticAnalyzer
                 if (!symbol.IsReferenceType || symbol.IsRecord)
                 {
                     context.ReportDiagnostic(
-                        Descriptors.OnlyClassCanBeSingleton,
+                        OnlyClassCanBeSingleton,
                         symbol.Locations[0]);
                 }
 
@@ -53,34 +91,33 @@ internal sealed class SingletonAnalyzer : DiagnosticAnalyzer
                 if (symbol.IsAbstract || symbol.IsStatic)
                 {
                     context.ReportDiagnostic(
-                        Descriptors.SingletonShouldBeSealed,
+                        SingletonShouldBeSealed,
                         symbol.Locations[0]);
                 }
 
-                var attr = new RuntimeAttribute(attrData);
-                var propertyIdentifier = attr.GetInstancePropertyName();
-                if (!Utils.IsValidInstancePropertyIdentifier(propertyIdentifier, out var actualPropertyIdentifier))
+                var propertyIdentifier = attrData.GetNamedArgument("InstanceProperty").CastValueOrDefault<string>();
+                if (!SingletonGenerator.IsValidInstancePropertyIdentifier(propertyIdentifier))
                 {
                     context.ReportDiagnostic(
-                        Descriptors.InvalidIdentifier,
+                        InvalidIdentifier,
                         symbol.Locations[0],
                         propertyIdentifier);
                 }
 
-                var providerIdentifier = attr.GetSingletonProviderName();
+                var providerIdentifier = attrData.GetNamedArgument("SingletonProviderName").CastValueOrDefault<string>();
                 if (providerIdentifier is not null)
                 {
-                    if (providerIdentifier is not null && !Utils.IsValidProviderIdentifier(providerIdentifier, out _))
+                    if (!SingletonGenerator.IsValidProviderIdentifier(providerIdentifier))
                     {
                         context.ReportDiagnostic(
-                            Descriptors.InvalidIdentifier,
+                            InvalidIdentifier,
                             symbol.Locations[0],
                             providerIdentifier);
                     }
-                    if (providerIdentifier == actualPropertyIdentifier)
+                    if (providerIdentifier == propertyIdentifier)
                     {
                         context.ReportDiagnostic(
-                            Descriptors.InstancePropertyNameAndSingletonProviderNameShouldBeDifferent,
+                            InstancePropertyNameAndSingletonProviderNameShouldBeDifferent,
                             symbol.Locations[0]);
                     }
                 }
@@ -101,13 +138,13 @@ internal sealed class SingletonAnalyzer : DiagnosticAnalyzer
                         {
                             // Not private non-param ctor
                             context.ReportDiagnostic(
-                                Descriptors.SingletonShouldHaveCorrectCtor,
+                                SingletonShouldHaveCorrectCtor,
                                 symbol.Locations[0]);
                         }
                         break;
                     default:
                         context.ReportDiagnostic(
-                            Descriptors.SingletonShouldHaveCorrectCtor,
+                            SingletonShouldHaveCorrectCtor,
                             symbol.Locations[0]);
                         break;
                 }
@@ -123,11 +160,12 @@ internal sealed class SingletonAnalyzer : DiagnosticAnalyzer
 
                 var operation = (IObjectCreationOperation)context.Operation;
 
-                Optional.OfNotNull(operation.Constructor)
-                    .Where(ctor => IsSingletonType(ctor.ContainingType))
-                    .MatchValue(_ => context.ReportDiagnostic(
-                        Descriptors.CallSingletonConstrucotrMauallyIsNotAllowed,
-                        operation.Syntax.GetLocation()));
+                if (operation.Constructor is null || IsSingletonType(operation.Constructor.ContainingType))
+                    return;
+
+                context.ReportDiagnostic(
+                    CallSingletonConstructorManuallyIsNotAllowed,
+                    operation.Syntax.GetLocation());
             }, OperationKind.ObjectCreation);
 
             bool IsSingletonType(ITypeSymbol? symbol)

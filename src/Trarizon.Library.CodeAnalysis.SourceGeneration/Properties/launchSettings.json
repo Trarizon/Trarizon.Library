@@ -1,8 +1,0 @@
-{
-  "profiles": {
-    "CodeAnalysis": {
-      "commandName": "DebugRoslynComponent",
-      "targetProject": "..\\..\\tests\\Trarizon.Test.CodeAnalysis\\Trarizon.Test.CodeAnalysis.csproj"
-    }
-  }
-}
