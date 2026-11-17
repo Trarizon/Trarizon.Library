@@ -187,7 +187,7 @@ public sealed class SortedList<T> : IList<T>, IReadOnlyList<T>
 
     public void Clear()
     {
-        ArrayGrowHelper.FreeIfReferenceOrContainsReferences(_array.AsSpan(0, _count));
+        ArrayGrowHelper.FreeIfReferenceOrContainsReferences(_array, 0, _count);
         _count = 0;
         _version++;
     }

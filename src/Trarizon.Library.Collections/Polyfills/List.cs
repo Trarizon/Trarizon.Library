@@ -1,4 +1,5 @@
-﻿using Trarizon.Library.Collections.Helpers;
+﻿using Trarizon.Library.Collections.Core;
+using Trarizon.Library.Collections.Helpers;
 
 namespace Trarizon.Library.Collections;
 
@@ -10,7 +11,7 @@ internal static partial class Polyfills
     {
         if (expectedCapacity <= list.Capacity)
             return;
-        list.Capacity = ArrayGrowHelper.GetNewLength(list.Capacity, expectedCapacity);
+        list.Capacity = default(DefaultListGrowStrategy).Expand(list.Capacity, expectedCapacity, Array.MaxLength);
     }
 }
 

@@ -1,22 +1,32 @@
 ﻿using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Trarizon.Library.Collections.Buffers;
+using Trarizon.Library.Collections.Core;
 
 namespace Trarizon.Library.Collections.Helpers;
+
 internal static partial class ArrayGrowHelper
 {
     #region FreeIfReferenceOrContainsReferences
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void FreeIfReferenceOrContainsReferences<T>(Span<T> span, int index)
+    public static void FreeIfReferenceOrContainsReferences<T>(T[] array, int index)
     {
-        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-            span[index] = default!;
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+            array[index] = default!;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void FreeIfReferenceOrContainsReferences<T>(T[] array, int index, int length)
+    {
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+            Array.Clear(array, index, length);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void FreeIfReferenceOrContainsReferences<T>(Span<T> span)
     {
-        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
             span.Clear();
     }
 
@@ -51,77 +61,71 @@ internal static partial class ArrayGrowHelper
         array.AsSpan(insertStartIndex, length).CopyTo(array.AsSpan(insertStartIndex + insertLength, length));
     }
 
+    /// <summary>
+    /// Move span[nonMoveLength + shiftLength..] to span[nonMoveLength..]
+    /// </summary>
+    public static void ShiftLeft<T>(Span<T> span, int nonMoveLength, int shiftLength)
+    {
+        Debug.Assert(nonMoveLength + shiftLength <= span.Length);
+        var copy = span[(nonMoveLength + shiftLength)..];
+        copy.CopyTo(span.Slice(nonMoveLength, copy.Length));
+
+        FreeIfReferenceOrContainsReferences(span[^shiftLength..]);
+    }
+
     #endregion
 
-    public static void Grow<T>(ref T[] array, int expectedLength, int copyLength)
+    public static void Grow<T, TAllocator>(TAllocator allocator, ref T[] array, int expectedLength, int copyLength)
+        where TAllocator : IArrayAllocator<T>
     {
         Debug.Assert(expectedLength > array.Length);
         Debug.Assert(copyLength <= array.Length);
-        
-        var originalArray = array;
-        GrowNonMove(ref array, expectedLength);
-        originalArray.AsSpan(..copyLength).CopyTo(array);
+
+        var original = array;
+        array = allocator.Allocate(default(DefaultListGrowStrategy).Expand(array.Length, expectedLength, Array.MaxLength));
+        original.AsSpan(..copyLength).CopyTo(array);
+        allocator.Release(original);
     }
 
-    public static void GrowNonMove<T>(ref T[] array, int expectedLength)
-    {
-        Debug.Assert(expectedLength > array.Length);
-        array = new T[GetNewLength(array.Length, expectedLength)];
-    }
-
-    public static void GrowNonMove<T>(ref T[] array, int expectedLength, int maxLength)
-    {
-        Debug.Assert(expectedLength > array.Length);
-        Debug.Assert(expectedLength <= maxLength);
-        array = new T[GetNewLength(array.Length, expectedLength, maxLength)];
-    }
-
-    public static void GrowForInsertion<T>(ref T[] array, int expectedLength, int copyCount, int insertIndex, int insertCount)
+    public static void GrowForInsertion<T, TAllocator>(TAllocator allocator, ref T[] array, int expectedLength, int copyCount, int insertIndex, int insertCount)
+        where TAllocator : IArrayAllocator<T>
     {
         Debug.Assert(expectedLength > array.Length);
         Debug.Assert(insertIndex <= array.Length);
         Debug.Assert(insertIndex >= 0);
         Debug.Assert(insertCount >= 0);
 
-        var originalArray = array;
-        GrowNonMove(ref array, expectedLength);
-        if (insertIndex > 0) {
-            originalArray.AsSpan(..insertIndex).CopyTo(array);
+        var original = array;
+        array = allocator.Allocate(default(DefaultListGrowStrategy).Expand(array.Length, expectedLength, Array.MaxLength));
+        if (insertIndex > 0)
+        {
+            original.AsSpan(..insertIndex).CopyTo(array.AsSpan(0, insertIndex));
         }
-        if (insertIndex < copyCount) {
+        if (insertIndex < copyCount)
+        {
             var count = copyCount - insertIndex;
-            originalArray.AsSpan(insertIndex, count).CopyTo(array.AsSpan(insertIndex + insertCount, count));
+            original.AsSpan(insertIndex, count).CopyTo(array.AsSpan(insertIndex + insertCount, count));
         }
+        allocator.Release(original);
     }
 
-    internal static int GetNewLength(int length, int expectedLength)
+    public static ArrayDeallocateScope<T, TAllocator> GrowNonMove<T, TAllocator>(TAllocator allocator, ref T[] array, int expectedLength, int maxLength)
+        where TAllocator : IArrayAllocator<T>
     {
-        Debug.Assert(length < expectedLength);
-
-        int newLen;
-        var maxLength = Array.MaxLength;
-        if (length == 0)
-            newLen = 4;
-        else
-            newLen = Math.Min(length * 2, maxLength);
-
-        if (newLen < expectedLength)
-            newLen = expectedLength;
-        return newLen;
+        Debug.Assert(expectedLength > array.Length);
+        array = allocator.Allocate(default(DefaultListGrowStrategy).Expand(array.Length, expectedLength, maxLength));
+        return new ArrayDeallocateScope<T, TAllocator>(allocator, array);
     }
 
-    internal static int GetNewLength(int length, int expectedLength, int maxLength)
-    {
-        Debug.Assert(length < expectedLength);
+    public static void Grow<T>(ref T[] array, int expectedLength, int copyLength)
+        => Grow(default(DefaultArrayAllocator<T>), ref array, expectedLength, copyLength);
 
-        int newLen;
-        if (length == 0)
-            newLen = Math.Min(4, maxLength);
-        else
-            newLen = Math.Min(length * 2, maxLength);
+    public static ArrayDeallocateScope<T, DefaultArrayAllocator<T>> GrowNonMove<T>(ref T[] array, int expectedLength)
+        => GrowNonMove(default(DefaultArrayAllocator<T>), ref array, expectedLength, Array.MaxLength);
 
-        if (newLen < expectedLength)
-            newLen = expectedLength;
-        return newLen;
-    }
+    public static void GrowNonMove<T>(ref T[] array, int expectedLength, int maxLength)
+        => GrowNonMove(default(DefaultArrayAllocator<T>), ref array, expectedLength, maxLength);
+
+    public static void GrowForInsertion<T>(ref T[] array, int expectedLength, int copyCount, int insertIndex, int insertCount)
+        => GrowForInsertion(default(DefaultArrayAllocator<T>), ref array, expectedLength, copyCount, insertIndex, insertCount);
 }

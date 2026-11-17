@@ -87,7 +87,7 @@ public class ListDictionary<TKey, TValue> : IDictionary<TKey, TValue>, IReadOnly
 
     public void Clear()
     {
-        ArrayGrowHelper.FreeIfReferenceOrContainsReferences(_pairs.AsSpan(0, _count));
+        ArrayGrowHelper.FreeIfReferenceOrContainsReferences(_pairs, 0, _count);
         _count = 0;
         _version++;
     }

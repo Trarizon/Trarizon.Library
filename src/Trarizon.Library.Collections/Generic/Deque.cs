@@ -446,8 +446,9 @@ public class Deque<T> : ICollection<T>, IReadOnlyCollection<T>
     {
         Debug.Assert(expectedCapacity > Capacity);
         var span = AsSpan();
-        ArrayGrowHelper.GrowNonMove(ref _array, expectedCapacity);
+        var scope = ArrayGrowHelper.GrowNonMove(ref _array, expectedCapacity);
         span.CopyTo(_array.AsSpan(copyToIndex, span.Length));
+        scope.Dispose();
     }
 
     [DebuggerStepThrough]
