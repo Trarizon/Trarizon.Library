@@ -28,9 +28,9 @@ public static partial class TraCollection
         public static extern ref T[] GetUnderlyingArray(Stack<T> stack);
 #else
         public static ref T[] GetUnderlyingArray(Stack<T> stack)
-            => ref Unsafe.As<StackMarchalHelper>(stack)._array!;
+            => ref Unsafe.As<StackMarshalHelper>(stack)._array!;
 
-        private class StackMarchalHelper
+        private class StackMarshalHelper
         {
 #nullable disable
 #pragma warning disable CS0649
@@ -53,13 +53,13 @@ public static partial class TraCollection
         public static extern ref int GetHead(Queue<T> queue);
 #else
         public static ref T[] GetArray(Queue<T> queue)
-            => ref Unsafe.As<QueueMarchalHelper>(queue)._array;
+            => ref Unsafe.As<QueueMarshalHelper>(queue)._array;
 
         public static ref int GetHead(Queue<T> queue)
-            => ref Unsafe.As<QueueMarchalHelper>(queue)._head;
+            => ref Unsafe.As<QueueMarshalHelper>(queue)._head;
 #endif
 
-        private class QueueMarchalHelper
+        private class QueueMarshalHelper
         {
 #nullable disable
 #pragma warning disable CS0649

@@ -5,7 +5,7 @@
         <TrarizonRoslynVersion>Modern</TrarizonRoslynVersion>
     </PropertyGroup>
 
-    <Import Project="..\..\SourceGenerator.props" />
+    <Import Project="..\SourceGenerator.props" />
     
     <PropertyGroup>
         <Version>1.0.5-alpha.25</Version>

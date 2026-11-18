@@ -62,7 +62,7 @@ internal sealed partial class FriendAccessAnalyzer : DiagnosticAnalyzer
             if (!context.Compilation.TryGetTypeByMetadataName("Trarizon.Library.CodeAnalysis.Diagnostics.FriendAccessAttribute", out var friendAccessAttributeSymbol))
                 return;
 
-            // Check defination
+            // Check definition
             context.RegisterSymbolAction(context =>
             {
                 var symbol = context.Symbol;

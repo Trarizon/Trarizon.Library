@@ -32,8 +32,8 @@
         <DefineConstants>$(DefineConstants);ROSLYN_MODERN;IMMUTABLE_MARSHAL</DefineConstants>
     </PropertyGroup>
 
-    <Import Project="..\..\UnitTest.props" />
-    <Import Project="..\..\Nuget.props" />
+    <Import Project="..\UnitTest.props" />
+    <Import Project="..\Nuget.props" />
     <PropertyGroup>
         <Version>0.0.1-alpha.26</Version>
         <!--<Description>Trarizon's personal library, for functional programming</Description>-->

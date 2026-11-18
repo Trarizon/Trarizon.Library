@@ -28,6 +28,21 @@ Span<char> chars;
 
 int.Gcd(12, 16);
 
+int v = default;
+
+Option<int> ov = v;
+Const<int> cv = v;
+
+
+struct Option<T>(T v)
+{
+    public static implicit operator Option<T>(T value) => new(value);
+}
+struct Const<T>(T v)
+{
+    public static implicit operator Const<T>(T value) => new(value);
+}
+
 union A(int, string)
 {
     public int V => this switch
@@ -46,8 +61,6 @@ partial interface IA<T, in T2>
 {
 
 }
-
-
 
 
 namespace LightVNTool

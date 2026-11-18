@@ -185,26 +185,26 @@ public class Deque<T> : ICollection<T>, IReadOnlyCollection<T>
             else
             {
                 _head = _head - count + Capacity;
-                var seperator = Capacity - _head;
+                var separator = Capacity - _head;
                 if (col.TryGetSpan(out var span))
                 {
-                    span[..seperator].CopyTo(_array.AsSpan(_head..));
-                    span[seperator..].CopyTo(_array);
+                    span[..separator].CopyTo(_array.AsSpan(_head..));
+                    span[separator..].CopyTo(_array);
                 }
                 else
                 {
                     using var enumerator = col.GetEnumerator();
-                    for (int i = 0; i < seperator; i++)
+                    for (int i = 0; i < separator; i++)
                     {
                         var hasNext = enumerator.MoveNext();
                         Debug.Assert(hasNext);
                         _array[_head + i] = enumerator.Current;
                     }
-                    for (int i = seperator; i < count; i++)
+                    for (int i = separator; i < count; i++)
                     {
                         var hasNext = enumerator.MoveNext();
                         Debug.Assert(hasNext);
-                        _array[i - seperator] = enumerator.Current;
+                        _array[i - separator] = enumerator.Current;
                     }
                 }
             }
@@ -236,9 +236,9 @@ public class Deque<T> : ICollection<T>, IReadOnlyCollection<T>
         else
         {
             _head = _head - count + Capacity;
-            var seperator = Capacity - _head;
-            span[..seperator].CopyTo(_array.AsSpan(_head..));
-            span[seperator..].CopyTo(_array);
+            var separator = Capacity - _head;
+            span[..separator].CopyTo(_array.AsSpan(_head..));
+            span[separator..].CopyTo(_array);
         }
         _count = newCount;
         _version++;
@@ -282,26 +282,26 @@ public class Deque<T> : ICollection<T>, IReadOnlyCollection<T>
             // |=> ----=|
             else
             {
-                var seperator = Capacity - _tail;
+                var separator = Capacity - _tail;
                 if (col.TryGetSpan(out var span))
                 {
-                    span[..seperator].CopyTo(_array.AsSpan(_tail..));
-                    span[seperator..].CopyTo(_array);
+                    span[..separator].CopyTo(_array.AsSpan(_tail..));
+                    span[separator..].CopyTo(_array);
                 }
                 else
                 {
                     using var enumerator = col.GetEnumerator();
-                    for (int i = 0; i < seperator; i++)
+                    for (int i = 0; i < separator; i++)
                     {
                         var next = enumerator.MoveNext();
                         Debug.Assert(next == true);
                         _array[_tail + i] = enumerator.Current;
                     }
-                    for (int i = seperator; i < count; i++)
+                    for (int i = separator; i < count; i++)
                     {
                         var next = enumerator.MoveNext();
                         Debug.Assert(next == true);
-                        _array[i - seperator] = enumerator.Current;
+                        _array[i - separator] = enumerator.Current;
                     }
                 }
                 _tail = _tail + count - Capacity;
@@ -334,9 +334,9 @@ public class Deque<T> : ICollection<T>, IReadOnlyCollection<T>
         // |=> ----=|
         else
         {
-            var seperator = Capacity - _tail;
-            span[..seperator].CopyTo(_array.AsSpan(_tail..));
-            span[seperator..].CopyTo(_array);
+            var separator = Capacity - _tail;
+            span[..separator].CopyTo(_array.AsSpan(_tail..));
+            span[separator..].CopyTo(_array);
             _tail = _tail + count - Capacity;
         }
         _count = newCount;

@@ -4,8 +4,8 @@
         <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0</TargetFrameworks>
     </PropertyGroup>
 
-    <Import Project="..\..\UnitTest.props" />
-    <Import Project="..\..\Nuget.props" />
+    <Import Project="..\UnitTest.props" />
+    <Import Project="..\Nuget.props" />
     <PropertyGroup>
         <Version>1.0.2</Version>
         <Description>Trarizon's personal library, collections</Description>

@@ -5,8 +5,8 @@
     </PropertyGroup>
 
 
-    <Import Project="..\..\Aot.props"/>
-    <Import Project="..\..\Nuget.props" />
+    <Import Project="..\Aot.props"/>
+    <Import Project="..\Nuget.props" />
     <PropertyGroup>
         <Version>1.0.3</Version>
         <Description>Trarizon's personal library, Linq</Description>

@@ -7,7 +7,7 @@
         </TargetFrameworks>
     </PropertyGroup>
 
-    <Import Project="..\..\Nuget.props" />
+    <Import Project="..\Nuget.props" />
     <PropertyGroup>
         <Version>1.0.0</Version>
         <Description>Trarizon's personal library, about numbers ans maths</Description>

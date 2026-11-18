@@ -131,7 +131,7 @@ public class Memento<T>
             Increment(ref _index);
             _head = _tail = _index;
         }
-        // If current array is full, and capacity hasnt reach _maxCount
+        // If current array is full, and capacity hasn't reach _maxCount
         // extend array length
         else if (_activeCount == _array.Length)
         {
