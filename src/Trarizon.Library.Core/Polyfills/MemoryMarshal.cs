@@ -12,17 +12,17 @@ internal static partial class Polyfills
 
 #if NETSTANDARD2_0
 
-        public static unsafe Span<T> CreateSpan<T>(scoped ref T reference, int length)
+        public static Span<T> CreateSpan<T>(scoped ref T reference, int length)
         {
-            fixed (T* ptr = &reference)
+            fixed (T* ptr = &reference) unsafe
             {
                 return new Span<T>(ptr, length);
             }
         }
 
-        public static unsafe ReadOnlySpan<T> CreateReadOnlySpan<T>(scoped ref readonly T reference, int length)
+        public static ReadOnlySpan<T> CreateReadOnlySpan<T>(scoped ref readonly T reference, int length)
         {
-            fixed (T* ptr = &reference)
+            fixed (T* ptr = &reference) unsafe
             {
                 return new ReadOnlySpan<T>(ptr, length);
             }

@@ -53,7 +53,7 @@ public static partial class TraAlgorithm
 #if NET7_0_OR_GREATER
 
     [OverloadResolutionPriority(1)]
-    public static unsafe void InsertionSort<T>(Span<T> values, bool descending = false) where T : IComparisonOperators<T, T, bool>
+    public static void InsertionSort<T>(Span<T> values, bool descending = false) where T : IComparisonOperators<T, T, bool>
     {
         if (descending)
             InsertionSortImpl(values, new ComparisonOperatorsDescSorter<T>());

@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Trarizon.Test.UnitTests;
 
@@ -20,11 +21,14 @@ internal static class Extensions
 
     extension(Assert)
     {
-        public static unsafe void RefEqual<T>(in T expected, in T actual)
+        public static void RefEqual<T>(in T expected, in T actual)
         {
             if (Unsafe.AreSame(in expected, in actual))
                 return;
-            Assert.Fail($"Expected and actual are not the same reference. expected: {(nint)Unsafe.AsPointer(in expected)}, actual: {(nint)Unsafe.AsPointer(in actual)}");
+            unsafe
+            {
+                Assert.Fail($"Expected and actual are not the same reference. expected: {(nint)Unsafe.AsPointer(in expected)}, actual: {(nint)Unsafe.AsPointer(in actual)}");
+            }
         }
     }
 }

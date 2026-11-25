@@ -49,13 +49,16 @@ ref struct Abbb
 
 struct FP<T>
 {
-    public unsafe delegate*<int> Pointer;
+    public delegate*<int> Pointer;
 
     private nint _ptr;
 
-    public unsafe ref T* PointerREf()
+    public ref T* PointerREf()
     {
-        return ref *(T**)Unsafe.AsPointer<nint>(ref _ptr);
+        unsafe
+        {
+            return ref *(T**)Unsafe.AsPointer<nint>(ref _ptr);
+        }
     }
 }
 #pragma warning restore CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type

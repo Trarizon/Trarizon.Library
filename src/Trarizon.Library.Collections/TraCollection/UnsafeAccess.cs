@@ -10,10 +10,10 @@ public static partial class TraCollection
 
 #if NET9_0_OR_GREATER
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_version")]
-        public static extern ref int GetVersion(List<T> list);
+        public static safe extern ref int GetVersion(List<T> list);
 
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_items")]
-        public static extern ref T[] GetItems(List<T> list);
+        public static safe extern ref T[] GetItems(List<T> list);
 #else
         public static ref T[] GetItems(List<T> list)
             => ref Unsafe.As<List<T>, StrongBox<T[]>>(ref list).Value!;
@@ -25,7 +25,7 @@ public static partial class TraCollection
 
 #if NET9_0_OR_GREATER
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_array")]
-        public static extern ref T[] GetUnderlyingArray(Stack<T> stack);
+        public static safe extern ref T[] GetUnderlyingArray(Stack<T> stack);
 #else
         public static ref T[] GetUnderlyingArray(Stack<T> stack)
             => ref Unsafe.As<StackMarshalHelper>(stack)._array!;
@@ -47,10 +47,10 @@ public static partial class TraCollection
         #region Queue
 #if NET9_0_OR_GREATER
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_array")]
-        public static extern ref T[] GetArray(Queue<T> queue);
+        public static safe extern ref T[] GetArray(Queue<T> queue);
 
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_head")]
-        public static extern ref int GetHead(Queue<T> queue);
+        public static safe extern ref int GetHead(Queue<T> queue);
 #else
         public static ref T[] GetArray(Queue<T> queue)
             => ref Unsafe.As<QueueMarshalHelper>(queue)._array;
