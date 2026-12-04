@@ -225,8 +225,9 @@ public class RingQueue<T> : ICollection<T>, IReadOnlyCollection<T>
         Debug.Assert(expectedCapacity > _array.Length);
         Debug.Assert(expectedCapacity <= _maxCount);
         var span = AsSpan();
-        ArrayGrowHelper.GrowNonMove(ref _array, expectedCapacity, _maxCount);
+        var scope = ArrayGrowHelper.GrowNonMove(ref _array, expectedCapacity, _maxCount);
         span.CopyTo(_array.AsSpan(0, span.Length));
+        scope.Dispose();
     }
 
     [DebuggerStepThrough]

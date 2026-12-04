@@ -75,20 +75,22 @@ internal static partial class ArrayGrowHelper
 
     #endregion
 
-    public static void Grow<T, TAllocator>(TAllocator allocator, ref T[] array, int expectedLength, int copyLength)
+    public static void Grow<T, TAllocator, TGrowStrategy>(TAllocator allocator, ref T[] array, int expectedLength, int copyLength)
         where TAllocator : IArrayAllocator<T>
+        where TGrowStrategy : struct, IGrowStrategy
     {
         Debug.Assert(expectedLength > array.Length);
         Debug.Assert(copyLength <= array.Length);
 
         var original = array;
-        array = allocator.Allocate(default(DefaultListGrowStrategy).Expand(array.Length, expectedLength, Array.MaxLength));
+        array = allocator.Allocate(GrowStrategy<TGrowStrategy>.Expand(array.Length, expectedLength, Array.MaxLength));
         original.AsSpan(..copyLength).CopyTo(array);
         allocator.Release(original);
     }
 
-    public static void GrowForInsertion<T, TAllocator>(TAllocator allocator, ref T[] array, int expectedLength, int copyCount, int insertIndex, int insertCount)
+    public static void GrowForInsertion<T, TAllocator, TGrowStrategy>(TAllocator allocator, ref T[] array, int expectedLength, int copyCount, int insertIndex, int insertCount)
         where TAllocator : IArrayAllocator<T>
+        where TGrowStrategy : struct, IGrowStrategy
     {
         Debug.Assert(expectedLength > array.Length);
         Debug.Assert(insertIndex <= array.Length);
@@ -96,7 +98,7 @@ internal static partial class ArrayGrowHelper
         Debug.Assert(insertCount >= 0);
 
         var original = array;
-        array = allocator.Allocate(default(DefaultListGrowStrategy).Expand(array.Length, expectedLength, Array.MaxLength));
+        array = allocator.Allocate(GrowStrategy<TGrowStrategy>.Expand(array.Length, expectedLength, Array.MaxLength));
         if (insertIndex > 0)
         {
             original.AsSpan(..insertIndex).CopyTo(array.AsSpan(0, insertIndex));
@@ -109,23 +111,24 @@ internal static partial class ArrayGrowHelper
         allocator.Release(original);
     }
 
-    public static ArrayDeallocateScope<T, TAllocator> GrowNonMove<T, TAllocator>(TAllocator allocator, ref T[] array, int expectedLength, int maxLength)
+    public static ArrayDeallocateScope<T, TAllocator> GrowNonMove<T, TAllocator, TGrowStrategy>(TAllocator allocator, ref T[] array, int expectedLength, int maxLength)
         where TAllocator : IArrayAllocator<T>
+        where TGrowStrategy : struct, IGrowStrategy
     {
         Debug.Assert(expectedLength > array.Length);
-        array = allocator.Allocate(default(DefaultListGrowStrategy).Expand(array.Length, expectedLength, maxLength));
+        array = allocator.Allocate(GrowStrategy<TGrowStrategy>.Expand(array.Length, expectedLength, maxLength));
         return new ArrayDeallocateScope<T, TAllocator>(allocator, array);
     }
 
     public static void Grow<T>(ref T[] array, int expectedLength, int copyLength)
-        => Grow(default(DefaultArrayAllocator<T>), ref array, expectedLength, copyLength);
+        => Grow<T, DefaultArrayAllocator<T>, DoubleLength>(default, ref array, expectedLength, copyLength);
 
     public static ArrayDeallocateScope<T, DefaultArrayAllocator<T>> GrowNonMove<T>(ref T[] array, int expectedLength)
-        => GrowNonMove(default(DefaultArrayAllocator<T>), ref array, expectedLength, Array.MaxLength);
+        => GrowNonMove<T, DefaultArrayAllocator<T>, DoubleLength>(default, ref array, expectedLength, Array.MaxLength);
 
-    public static void GrowNonMove<T>(ref T[] array, int expectedLength, int maxLength)
-        => GrowNonMove(default(DefaultArrayAllocator<T>), ref array, expectedLength, maxLength);
+    public static ArrayDeallocateScope<T, DefaultArrayAllocator<T>> GrowNonMove<T>(ref T[] array, int expectedLength, int maxLength)
+        => GrowNonMove<T, DefaultArrayAllocator<T>, DoubleLength>(default, ref array, expectedLength, maxLength);
 
     public static void GrowForInsertion<T>(ref T[] array, int expectedLength, int copyCount, int insertIndex, int insertCount)
-        => GrowForInsertion(default(DefaultArrayAllocator<T>), ref array, expectedLength, copyCount, insertIndex, insertCount);
+        => GrowForInsertion<T, DefaultArrayAllocator<T>, DoubleLength>(default, ref array, expectedLength, copyCount, insertIndex, insertCount);
 }

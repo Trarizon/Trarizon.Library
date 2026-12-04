@@ -5,9 +5,16 @@ namespace Trarizon.Library.Collections;
 
 public static class CollectionBuilders
 {
-    public static RentedList<T> CreateAllocOptList<T>(ReadOnlySpan<T> values)
+    public static RentedList<T> CreateRentedList<T>(ReadOnlySpan<T> values)
     {
         var list = new RentedList<T>(values.Length);
+        list.AddRange(values);
+        return list;
+    }
+
+    public static RentedList<T> CreateRentedList<T>(int capacity, ReadOnlySpan<T> values)
+    {
+        var list = new RentedList<T>(capacity);
         list.AddRange(values);
         return list;
     }
@@ -20,14 +27,11 @@ public static class CollectionBuilders
         return queue;
     }
 
-    public static ListDictionary<TKey, TValue> CreateListDictionary<TKey, TValue>(ReadOnlySpan<KeyValuePair<TKey, TValue>> values) where TKey : notnull
+    public static Deque<T> CreateDeque<T>(int capacity, ReadOnlySpan<T> values)
     {
-        var dict = new ListDictionary<TKey, TValue>();
-        dict.EnsureCapacity(values.Length);
-        foreach (var item in values)
-        {
-            dict.Add(item.Key, item.Value);
-        }
-        return dict;
+        var queue = new Deque<T>(capacity);
+        queue.EnsureCapacity(values.Length);
+        queue.EnqueueRangeLast(values);
+        return queue;
     }
 }

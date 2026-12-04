@@ -31,7 +31,7 @@ public readonly struct ArrayDeallocateScope<T, TAllocator> : IDisposable where T
 
 internal readonly struct DefaultArrayAllocator<T> : IArrayAllocator<T>
 {
-    public T[] Allocate(int minLength) => new T[minLength];
+    public T[] Allocate(int minLength) => minLength == 0 ? [] : new T[minLength];
     public void Release(T[] array) { }
 }
 

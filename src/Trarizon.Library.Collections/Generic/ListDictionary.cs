@@ -10,7 +10,6 @@ using Trarizon.Library.Memory;
 
 namespace Trarizon.Library.Collections.Generic;
 
-[CollectionBuilder(typeof(CollectionBuilders), nameof(CollectionBuilders.CreateListDictionary))]
 public class ListDictionary<TKey, TValue> : IDictionary<TKey, TValue>, IReadOnlyDictionary<TKey, TValue> where TKey : notnull
 {
     private (TKey Key, TValue Value)[] _pairs;

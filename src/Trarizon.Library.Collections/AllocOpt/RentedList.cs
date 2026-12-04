@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Trarizon.Library.Collections.Buffers;
+using Trarizon.Library.Collections.Core;
 using Trarizon.Library.Collections.Helpers;
 
 namespace Trarizon.Library.Collections.AllocOpt;
@@ -9,7 +10,7 @@ namespace Trarizon.Library.Collections.AllocOpt;
 /// Minimal struct list use pooled array as underlying array
 /// </summary>
 /// <typeparam name="T"></typeparam>
-[CollectionBuilder(typeof(CollectionBuilders), nameof(CollectionBuilders.CreateAllocOptList))]
+[CollectionBuilder(typeof(CollectionBuilders), nameof(CollectionBuilders.CreateRentedList))]
 public struct RentedList<T> : IDisposable
 {
     private static DefaultPoolArrayAllocator<T> Allocator => default;
@@ -73,7 +74,7 @@ public struct RentedList<T> : IDisposable
         Debug.Assert(_count <= _array.Length);
         if (_count == _array.Length)
         {
-            ArrayGrowHelper.Grow(Allocator, ref _array, _count + 1, _count);
+            ArrayGrowHelper.Grow<T, DefaultPoolArrayAllocator<T>, DoubleLength>(Allocator, ref _array, _count + 1, _count);
         }
         _array[_count++] = item;
     }
@@ -89,7 +90,7 @@ public struct RentedList<T> : IDisposable
             var newCount = _count + count;
             if (newCount > _array.Length)
             {
-                ArrayGrowHelper.Grow(Allocator, ref _array, newCount, _count);
+                ArrayGrowHelper.Grow<T, DefaultPoolArrayAllocator<T>, DoubleLength>(Allocator, ref _array, newCount, _count);
             }
             collection.CopyTo(_array, _count);
             _count = newCount;
@@ -110,7 +111,7 @@ public struct RentedList<T> : IDisposable
         var newCount = _count + items.Length;
         if (newCount > _array.Length)
         {
-            ArrayGrowHelper.Grow(Allocator, ref _array, newCount, _count);
+            ArrayGrowHelper.Grow<T, DefaultPoolArrayAllocator<T>, DoubleLength>(Allocator, ref _array, newCount, _count);
         }
         items.CopyTo(_array.AsSpan(_count, items.Length));
         _count = newCount;
@@ -174,7 +175,7 @@ public struct RentedList<T> : IDisposable
         var newSize = _count + insertCount;
         if (newSize > _array.Length)
         {
-            ArrayGrowHelper.GrowForInsertion(Allocator, ref _array, newSize, _count, index, insertCount);
+            ArrayGrowHelper.GrowForInsertion<T, DefaultPoolArrayAllocator<T>, DoubleLength>(Allocator, ref _array, newSize, _count, index, insertCount);
         }
         else
         {
@@ -259,7 +260,7 @@ public struct RentedList<T> : IDisposable
     {
         if (capacity < _array.Length)
             return;
-        ArrayGrowHelper.Grow(Allocator, ref _array, capacity, _count);
+        ArrayGrowHelper.Grow<T, DefaultPoolArrayAllocator<T>, DoubleLength>(Allocator, ref _array, capacity, _count);
     }
 
     public void Dispose()

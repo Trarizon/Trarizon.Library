@@ -174,15 +174,13 @@ public readonly ref struct ReadOnlyReversedSpan<T>
     {
         if (typeof(T) == typeof(char))
         {
-#if NETSTANDARD
-            var buffer = new char[Length];
-            this.CopyTo(Unsafe.As<T[]>(buffer));
+            var length = Length;
+            Span<char> buffer = length > 1024 ? new char[length] : stackalloc char[length];
+            for (int i = 0; i < length; i++)
+            {
+                Internal.GetReferenceAt(buffer, i) = Unsafe.As<T, char>(ref Unsafe.AsRef(in DangerousGetReferenceAt(i)));
+            }
             return buffer.ToString();
-#else
-            Span<char> buffer = Length > 1024 ? new char[Length] : stackalloc char[Length];
-            new ReadOnlyReversedSpan<char>(in Unsafe.As<T, char>(ref Unsafe.AsRef(in _reference)), _length).CopyTo(buffer);
-            return buffer.ToString();
-#endif
         }
 
         return $"ReadOnlyReversedSpan<{typeof(T).Name}>[{Length}]";

@@ -7,7 +7,7 @@ internal interface IGrowStrategy
     int Expand(int length, int expectedLength, int maxLength);
 }
 
-internal readonly struct DefaultListGrowStrategy : IGrowStrategy
+internal readonly struct DoubleLength : IGrowStrategy
 {
     public int Expand(int length, int expectedLength, int maxLength)
     {
@@ -22,5 +22,13 @@ internal readonly struct DefaultListGrowStrategy : IGrowStrategy
         if (newLen < expectedLength)
             newLen = expectedLength;
         return newLen;
+    }
+}
+
+internal static class GrowStrategy<T> where T : struct, IGrowStrategy
+{
+    public static int Expand(int length, int expectedLength, int maxLength)
+    {
+        return default(T).Expand(length, expectedLength, maxLength);
     }
 }

@@ -11,7 +11,7 @@ internal static partial class Polyfills
     {
         if (expectedCapacity <= list.Capacity)
             return;
-        list.Capacity = default(DefaultListGrowStrategy).Expand(list.Capacity, expectedCapacity, Array.MaxLength);
+        list.Capacity = GrowStrategy<DoubleLength>.Expand(list.Capacity, expectedCapacity, Array.MaxLength);
     }
 }
 

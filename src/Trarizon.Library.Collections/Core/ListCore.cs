@@ -4,7 +4,9 @@ using Trarizon.Library.Collections.Helpers;
 
 namespace Trarizon.Library.Collections.Core;
 
-internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
+internal struct ListCore<T, TAllocator, TGrowStrategy>
+    where TGrowStrategy : struct, IGrowStrategy
+    where TAllocator : IArrayAllocator<T>
 {
     private readonly TAllocator _allocator;
     private T[] _array;
@@ -13,7 +15,7 @@ internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
     public ListCore(TAllocator allocator)
     {
         _allocator = allocator;
-        _array = [];
+        _array = _allocator.Allocate(0);
     }
 
     public ListCore(TAllocator allocator, int minInitialCapacity)
@@ -53,7 +55,7 @@ internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
         Debug.Assert(_count <= _array.Length);
         if (_count == _array.Length)
         {
-            ArrayGrowHelper.Grow(_allocator, ref _array, _count + 1, _count);
+            ArrayGrowHelper.Grow<T, TAllocator, TGrowStrategy>(_allocator, ref _array, _count + 1, _count);
         }
         _array[_count++] = item;
     }
@@ -69,7 +71,7 @@ internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
             var newCount = _count + count;
             if (newCount > _array.Length)
             {
-                ArrayGrowHelper.Grow(_allocator, ref _array, newCount, _count);
+                ArrayGrowHelper.Grow<T, TAllocator, TGrowStrategy>(_allocator, ref _array, newCount, _count);
             }
             collection.CopyTo(_array, _count);
             _count = newCount;
@@ -90,7 +92,7 @@ internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
         var newCount = _count + items.Length;
         if (newCount > _array.Length)
         {
-            ArrayGrowHelper.Grow(_allocator, ref _array, newCount, _count);
+            ArrayGrowHelper.Grow<T, TAllocator, TGrowStrategy>(_allocator, ref _array, newCount, _count);
         }
         items.CopyTo(_array.AsSpan(_count, items.Length));
         _count = newCount;
@@ -153,7 +155,7 @@ internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
         var newCount = _count + insertCount;
         if (newCount > _array.Length)
         {
-            ArrayGrowHelper.GrowForInsertion(_allocator, ref _array, newCount, _count, index, insertCount);
+            ArrayGrowHelper.GrowForInsertion<T, TAllocator, TGrowStrategy>(_allocator, ref _array, newCount, _count, index, insertCount);
         }
         else
         {
@@ -211,7 +213,7 @@ internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
     {
         if (capacity > _array.Length)
         {
-            ArrayGrowHelper.Grow(_allocator, ref _array, capacity, _count);
+            ArrayGrowHelper.Grow<T, TAllocator, TGrowStrategy>(_allocator, ref _array, capacity, _count);
         }
     }
 
@@ -228,11 +230,11 @@ internal struct ListCore<T, TAllocator> where TAllocator : IArrayAllocator<T>
 
     public struct Enumerator
     {
-        private readonly ListCore<T, TAllocator> _list;
+        private readonly ListCore<T, TAllocator, TGrowStrategy> _list;
         private int _index;
         private T _current;
 
-        internal Enumerator(ListCore<T, TAllocator> list)
+        internal Enumerator(ListCore<T, TAllocator, TGrowStrategy> list)
         {
             _list = list;
             _index = 0;

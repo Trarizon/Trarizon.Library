@@ -116,18 +116,13 @@ public readonly ref struct ConcatSpan<T>(Span<T> first, Span<T> second)
     {
         if (typeof(T) == typeof(char))
         {
-
-#if NETSTANDARD2_0
-            return $"{_first.ToString()}{_second.ToString()}";
-#else
             var buffer = (stackalloc char[Length]);
 
             var first = MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<T, char>(ref MemoryMarshal.GetReference(_first)), _first.Length);
             var second = MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<T, char>(ref MemoryMarshal.GetReference(_second)), _second.Length);
             first.CopyTo(buffer);
             second.CopyTo(buffer[first.Length..]);
-            return new string(buffer);
-#endif
+            return buffer.ToString();
         }
         return $"ConcatSpan<{typeof(T).Name}>[{Length}]";
     }
