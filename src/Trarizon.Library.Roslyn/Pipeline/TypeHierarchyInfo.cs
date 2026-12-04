@@ -66,21 +66,24 @@ public readonly record struct TypeHierarchyInfo
             .ContainingTypes(includeSelf: true)
             .Select(type =>
             {
-                var @record = type.IsRecord ? "record " : "";
                 var keyword = type switch
                 {
+                    { IsRecord: true } => type.TypeKind switch
+                    {
+                        TypeKind.Struct => "record struct",
+                        _ => "record class",
+                    },
+#if UNION_SUPPORT
+                    { IsUnion: true } => "union",
+#endif
                     { TypeKind: TypeKind.Class } => "class",
                     { TypeKind: TypeKind.Struct } => "struct",
                     { TypeKind: TypeKind.Interface } => "interface",
                     { TypeKind: TypeKind.Enum } => "enum",
-                    // { IsUnion: true } => "union",
                     _ => "/* unknown type kind */class",
                 };
 
-                return new TypeNode(
-                    Fmt(null, stackalloc char[16], $"{@record}{keyword}"),
-                    type.ToDisplayString(TypeNameFormat)
-                );
+                return new TypeNode(keyword, type.ToDisplayString(TypeNameFormat));
             })
             .ToArray();
         Array.Reverse(type);

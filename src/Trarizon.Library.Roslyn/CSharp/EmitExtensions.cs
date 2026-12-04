@@ -25,7 +25,7 @@ public static class EmitExtensions
             defer.WriteBracketAndIndent('{');
         }
 
-        return defer.ToDeferDedentsAndClear();
+        return defer.ToIndentScopeAndClear();
     }
 
     public static PreprocessorConditionalScope EmitCSharpPreprocessorConditional(this IndentedTextWriter writer, string ifCondition)

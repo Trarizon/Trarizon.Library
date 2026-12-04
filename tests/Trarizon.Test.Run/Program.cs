@@ -15,6 +15,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Trarizon.Library;
+using Trarizon.Library.Collections.Generic;
 using Trarizon.Library.Mathematics;
 
 RunBenchmarks();
@@ -23,6 +24,11 @@ ReadOnlySpan<char> str = [];
 
 Interval<int> interval = Interval<int>.Closed(1, 2);
 
+MemoryMarshal.CreateReadOnlySpan(ref interval, 1);
+
+Interval<int>* ptr = &interval;
+
+// var val = *ptr;
 
 Span<char> chars;
 
@@ -33,6 +39,7 @@ int v = default;
 Option<int> ov = v;
 Const<int> cv = v;
 
+Deque<int> dq = [with(1), 1, 2, 3];
 
 struct Option<T>(T v)
 {

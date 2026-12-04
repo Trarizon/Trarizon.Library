@@ -4,9 +4,13 @@ namespace Trarizon.Library.Roslyn.Emitting;
 
 public readonly struct EmitterIndentScope : IDisposable
 {
-    private static readonly object _noWriteSentinel = new();
-
+    // [] : no unindent
+    // null : unindent
+    // string : unindent and write line
+    // string?[] : unindent each element, write not null elements as line
+    
     private readonly IndentedTextWriter _writer;
+
     private readonly object? _suffixes;
 
     internal EmitterIndentScope(IndentedTextWriter writer, string?[] suffixes)
@@ -21,48 +25,28 @@ public readonly struct EmitterIndentScope : IDisposable
         _suffixes = suffix;
     }
 
-    internal EmitterIndentScope(IndentedTextWriter writer)
-    {
-        _writer = writer;
-        _suffixes = _noWriteSentinel;
-    }
-
     public void Dispose()
     {
         if (_writer is null)
             return;
 
-        // null - no dedent and no write
-        if (_suffixes is null)
+        switch (_suffixes)
         {
-            return;
-        }
-
-        // non-Array:
-        // _sentinel - dedent but no write
-        if (_suffixes == _noWriteSentinel)
-        {
-            _writer.Indent--;
-            return;
-        }
-
-        // non-Array:
-        // string - dedent and write line
-        if (_suffixes is string str)
-        {
-            _writer.Indent--;
-            _writer.WriteLine(str);
-            return;
-        }
-
-        // Array:
-        // null: dedent but no write
-        // string: dedent and write line
-        foreach (var suf in (string?[])_suffixes)
-        {
-            _writer.Indent--;
-            if (suf is not null)
-                _writer.WriteLine(suf);
+            case null:
+                _writer.Indent--;
+                return;
+            case string str:
+                _writer.Indent--;
+                _writer.WriteLine(str);
+                return;
+            case string?[] suffixes:
+                foreach (var suf in suffixes)
+                {
+                    _writer.Indent--;
+                    if (suf is not null)
+                        _writer.WriteLine(suf);
+                }
+                return;
         }
     }
 }

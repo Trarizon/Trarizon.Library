@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Buffers;
+using System.Collections.Immutable;
 
 namespace Trarizon.Library.Roslyn.Pipeline;
 

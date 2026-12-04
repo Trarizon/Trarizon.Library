@@ -29,20 +29,20 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(TrarizonRoslynVersion)' == 'Modern'">
-        <DefineConstants>$(DefineConstants);ROSLYN_MODERN;IMMUTABLE_MARSHAL</DefineConstants>
+        <DefineConstants>$(DefineConstants);ROSLYN_MODERN;IMMUTABLE_MARSHAL;UNION_SUPPORT</DefineConstants>
     </PropertyGroup>
 
     <Import Project="..\UnitTest.props" />
     <Import Project="..\Nuget.props" />
     <PropertyGroup>
-        <Version>0.0.1-alpha.26</Version>
+        <Version>0.0.1-alpha.31</Version>
         <!--<Description>Trarizon's personal library, for functional programming</Description>-->
     </PropertyGroup>
 
     <!-- References -->
 
     <ItemGroup Condition="'$(TrarizonRoslynVersion)' == 'Modern'">
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="4.9.2" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     </ItemGroup>
     <ItemGroup Condition="'$(TrarizonRoslynVersion)' == 'Legacy'">
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="4.3.0" PrivateAssets="all" />
@@ -70,11 +70,14 @@
             System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute;
             System.Diagnostics.CodeAnalysis.NotNullIfNotNullAttribute;
             System.Diagnostics.CodeAnalysis.NotNullWhenAttribute;
+            System.Diagnostics.CodeAnalysis.UnscopedRefAttribute;
             
             System.Runtime.CompilerServices.IsExternalInit;
             System.Runtime.CompilerServices.CollectionBuilderAttribute;
             System.Runtime.CompilerServices.InterpolatedStringHandlerAttribute;
             System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute;
+            System.Runtime.CompilerServices.IUnion;
+            System.Runtime.CompilerServices.UnionAttribute;
         </PolySharpIncludeGeneratedTypes>
     </PropertyGroup>
 

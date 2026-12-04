@@ -4,11 +4,11 @@ namespace Trarizon.Library.Roslyn.Emitting;
 
 public static class IndentedTextWriterExtensions
 {
-    private static readonly string[] _newlineSeperators = ["\n", "\r\n"];
+    private static readonly string[] _newlineSeparators = ["\n", "\r\n"];
 
-    public static void WriteMultipleLines(this IndentedTextWriter writer, string text)
+    public static void WriteMultiLines(this IndentedTextWriter writer, string text)
     {
-        foreach (var line in text.Split(_newlineSeperators, StringSplitOptions.None))
+        foreach (var line in text.Split(_newlineSeparators, StringSplitOptions.None))
         {
             writer.WriteLine(line);
         }
@@ -18,7 +18,7 @@ public static class IndentedTextWriterExtensions
     {
         writer.WriteLine(leftBracket);
         writer.Indent++;
-        return new EmitterIndentScope(writer, Utils.GetRightBracket(leftBracket)?.ToString());
+        return new EmitterIndentScope(writer, GetRightBracket(leftBracket)?.ToString() ?? "");
     }
 
     public static EmitterIndentScope EnterIndentScope(this IndentedTextWriter writer, string? beforeIndentText = null, string? afterDedentText = null)
@@ -26,10 +26,7 @@ public static class IndentedTextWriterExtensions
         if (beforeIndentText is not null)
             writer.WriteLine(beforeIndentText);
         writer.Indent++;
-        if (afterDedentText is not null)
-            return new EmitterIndentScope(writer, afterDedentText);
-        else
-            return new EmitterIndentScope(writer);
+        return new EmitterIndentScope(writer, afterDedentText);
     }
 
     public static EmitterIndentTrackingScope EnterIndentTrackingScope(this IndentedTextWriter writer)

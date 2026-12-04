@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Trarizon.Library.Roslyn;
 
@@ -33,4 +34,19 @@ internal static class Polyfills
             return sb.ToStringAndClear();
         }
     }
+
+#pragma warning disable CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
+
+    extension(MemoryMarshal)
+    {
+        public static ReadOnlySpan<T> CreateReadOnlySpan<T>(ref T reference, int length)
+        {
+            fixed (T* ptr = &reference)
+            {
+                unsafe { return new ReadOnlySpan<T>(ptr, length); }
+            }
+        }
+    }
+
+#pragma warning restore CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
 }

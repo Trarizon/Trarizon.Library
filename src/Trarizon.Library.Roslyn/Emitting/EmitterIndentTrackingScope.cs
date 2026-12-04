@@ -4,23 +4,23 @@ namespace Trarizon.Library.Roslyn.Emitting;
 
 public readonly struct EmitterIndentTrackingScope(IndentedTextWriter writer) : IDisposable
 {
-    private readonly Stack<string> _suffixes = new();
+    private readonly Stack<string?> _suffixes = new();
 
     public IndentedTextWriter Writer => writer;
 
     public void WriteBracketAndIndent(char leftBracket)
     {
         writer.WriteLine(leftBracket);
-        Indent(Utils.GetRightBracket(leftBracket)?.ToString() ?? "");
+        Indent(Utils.GetRightBracket(leftBracket)?.ToString());
     }
 
-    public void Indent(string suffix = "")
+    public void Indent(string? suffix = null)
     {
         writer.Indent++;
         _suffixes.Push(suffix);
     }
 
-    public EmitterIndentScope ToDeferDedentsAndClear()
+    public EmitterIndentScope ToIndentScopeAndClear()
     {
         var suffixes = _suffixes.ToArray();
         _suffixes.Clear();

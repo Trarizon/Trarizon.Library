@@ -22,5 +22,5 @@ public static class ValueProviderExtensions
         => provider.Where(x => x is not null)!;
 
     public static IncrementalValuesProvider<T> OfNotNull<T>(this IncrementalValuesProvider<T?> provider) where T : struct
-        => provider.Where(x => x is not null).Select((x, _) => x!.Value);
+        => provider.SelectMany((x, _) => x is not null ? ImmutableArray.Create(x.Value) : ImmutableArray<T>.Empty);
 }
